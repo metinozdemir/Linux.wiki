@@ -25,6 +25,14 @@
 	LVM disk yapısında extend/Disk ekleme
 	#udevadm info -a -p /sys/class/scsi_generic/sg0 -> --bu komut hangi scside harddisk olduğunu gösterir  
 	#echo "- - -" > /sys/class/scsi_host/host28/scan -> --bu komut ile de tarama yapılmış ve disk görünür olmuştur 
+	fdisk'te /dev/sdb aktif oldu  
+	#fdisk /dev/sdb  
+	#n -> p -> enter -> enter  
+	-- Linux tipinde bir partition oluştu şimdi bunu lvm tipine çevireceğiz  
+	#t -> 8e  
+	-- Linux LVM'e çevrildi  
+	#w  
+	-- Disk tablosuna kaydedildi
 	#pvcreate /dev/sdc1 -> Yeni disk için PV oluştu
 	#vgextend metinvg /dev/sdc1 -> VG extend edildi vgs yazıldığında artık birden fazla PV bağlanmış oldu
 	#lvextend -l +100%FREE /dev/mapper/metinvg-metinlv  -> Bu komut ile yeni eklenen PV nin de LV ye eklenip diski büyüttüğünü görebiliriz.
