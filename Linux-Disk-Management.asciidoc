@@ -1,0 +1,34 @@
+	LVM ile disk yapısı oluşturma
+	fdisk'te /dev/sdb aktif oldu  
+	#fdisk /dev/sdb  
+	#n -> p -> enter -> enter  
+	-- Linux tipinde bir partition oluştu şimdi bunu lvm tipine çevireceğiz  
+	#t -> 8e  
+	-- Linux LVM'e çevrildi  
+	#w  
+	-- Disk tablosuna kaydedildi
+	#pvcreate /dev/sdb1
+	-- Physical Volume /dev/sdb1 partition'u tanımlandı  pvs ya da pvdisplay ile görüntüleyebiliyoruz
+	#vgcreate metinvg /dev/sdb1
+	-- Volume Group metinvg adı ile oluşturuldu ve /dev/sdb1 PV ile bağlandı  vgs ya da vgdisplay ile görüntüleyebiliyoruz
+	#lvcreate -n metinlv -L 1G metinvg
+	#lvcreate -n metinlv -L 100%FREE metinvg
+	-- Üstteki komut 1 Gb - alttaki komut tüm diski Logical Volume'e tanımlar
+	#xfs_growfs /dev/mapper/metinvg-metinlv 
+	#mkfs.xfs /dev/metinvg/metinlv
+	-- XFS formatında tanımlama yapılıyor
+
+	Mount işlemi
+	#fstab altına /dev/mapper/metinvg-metinlv /home/meh xfs defaults 0 0  
+	-- Üstteki komut /etc/fstab altına yazılır ve her reboottan sonra mount kaybolmaz   
+ 
+	LVM disk yapısında extend/Disk ekleme
+	#udevadm info -a -p /sys/class/scsi_generic/sg0 -> --bu komut hangi scside harddisk olduğunu gösterir  
+	#echo "- - -" > /sys/class/scsi_host/host28/scan -> --bu komut ile de tarama yapılmış ve disk görünür olmuştur 
+	#pvcreate /dev/sdc1 -> Yeni disk için PV oluştu
+	#vgextend metinvg /dev/sdc1 -> VG extend edildi vgs yazıldığında artık birden fazla PV bağlanmış oldu
+	#lvextend -l +100%FREE /dev/mapper/metinvg-metinlv  -> Bu komut ile yeni eklenen PV nin de LV ye eklenip diski büyüttüğünü görebiliriz.
+	#xfs_growfs /dev/mapper/metinvg-metinlv  -> XFS in büyüdüğünü df -h'a getirir.
+	-- Üstteki komut lvs ve pvs yazıldığında kalan diskteki alan varsa onu LV ye tanımlar. Alttaki komut ise XFS teki büyümeyi kaydeder
+	
+	
